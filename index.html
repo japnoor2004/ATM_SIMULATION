@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .atm-container {
+            background: linear-gradient(145deg, #2d2d44 0%, #1f1f2e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            width: 380px;
+        }
+
+        .atm-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .atm-header h1 {
+            color: #00d4ff;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .atm-header p {
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .screen {
+            background: #0a0a12;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #333;
+        }
+
+        .balance-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .balance-label {
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balance-amount {
+            color: #00ff88;
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .message {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid #00d4ff;
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            color: #ccc;
+            font-size: 14px;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+        }
+
+        .message.error {
+            background: rgba(255, 71, 87, 0.1);
+            border-left-color: #ff4757;
+            color: #ff6b7a;
+        }
+
+        .message.success {
+            background: rgba(0, 255, 136, 0.1);
+            border-left-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: #0a0a12;
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .input-group input::placeholder {
+            color: #555;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 16px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-deposit {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+
+        .btn-deposit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-withdraw {
+            background: linear-gradient(135deg, #ff4757 0%, #cc3344 100%);
+            color: #fff;
+        }
+
+        .btn-withdraw:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #00d4ff 0%, #00a8cc 100%);
+            color: #000;
+            grid-column: span 2;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .quick-btn {
+            padding: 10px;
+            background: #1a1a2e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #888;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #2d2d44;
+            color: #00d4ff;
+            border-color: #00d4ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="atm-container">
+        <div class="atm-header">
+            <h1>💳 ATM</h1>
+            <p>Welcome to your account</p>
+        </div>
+
+        <div class="screen">
+            <div class="balance-display">
+                <div class="balance-label">Current Balance</div>
+                <div class="balance-amount" id="balance">$1,000.00</div>
+            </div>
+            <div class="message" id="message">Enter an amount and select an action</div>
+        </div>
+
+        <div class="input-group">
+            <label>Amount</label>
+            <input type="number" id="amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+
+        <div class="quick-amounts">
+            <button class="quick-btn" onclick="setAmount(20)">$20</button>
+            <button class="quick-btn" onclick="setAmount(50)">$50</button>
+            <button class="quick-btn" onclick="setAmount(100)">$100</button>
+            <button class="quick-btn" onclick="setAmount(200)">$200</button>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-deposit" onclick="deposit()">Deposit</button>
+            <button class="btn btn-withdraw" onclick="withdraw()">Withdraw</button>
+            <button class="btn btn-check" onclick="checkBalance()">Check Balance</button>
+        </div>
+    </div>
+
+    <script>
+        let balance = 1000;
+
+        function updateDisplay() {
+            document.getElementById('balance').textContent = '$' + balance.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function showMessage(text, type = '') {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + type;
+        }
+
+        function getAmount() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            return isNaN(amount) ? 0 : amount;
+        }
+
+        function setAmount(value) {
+            document.getElementById('amount').value = value;
+        }
+
+        function clearInput() {
+            document.getElementById('amount').value = '';
+        }
+
+        function deposit() {
+            const amount = getAmount();
+            
+            if (amount <= 0) {
+                showMessage('Please enter a valid amount', 'error');
+                return;
+            }
+
+            balance += amount;
+            updateDisplay();
+            showMessage(`Deposited $${amount.toFixed(2)} successfully!`, 'success');
+            clearInput();
+        }
+
+        function withdraw() {
+            const amount = getAmount();
+            
+            if (amount <= 0) {
+                showMessage('Please enter a valid amount', 'error');
+                return;
+            }
+
+            if (amount > balance) {
+                showMessage('Insufficient funds!', 'error');
+                return;
+            }
+
+            balance -= amount;
+            updateDisplay();
+            showMessage(`Withdrew $${amount.toFixed(2)} successfully!`, 'success');
+            clearInput();
+        }
+
+        function checkBalance() {
+            showMessage(`Your current balance is $${balance.toFixed(2)}`, 'success');
+        }
+    </script>
+</body>
+</html>
